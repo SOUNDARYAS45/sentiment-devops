@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analysis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: none;
+        }
+        .card-header {
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: 600;
+        }
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .form-control {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+        .sentiment-positive {
+            background-color: rgba(25, 135, 84, 0.1);
+            color: #198754;
+            border: 1px solid rgba(25, 135, 84, 0.3);
+        }
+        .sentiment-negative {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+        .sentiment-neutral {
+            background-color: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+            border: 1px solid rgba(108, 117, 125, 0.3);
+        }
+        .table tbody tr:hover {
+            background-color: rgba(13, 110, 253, 0.05) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="text-center text-white">
+                    <h1 class="display-4 fw-bold mb-2">🧠 Sentiment Analysis</h1>
+                    <p class="lead">Analyze the emotional tone of your text using AI-powered sentiment detection</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="row mb-5">
+            <div class="col-lg-8 mx-auto">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">📝 Text Analysis</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="POST">
+                            <div class="mb-3">
+                                <label for="text" class="form-label fw-semibold">Enter text to analyze:</label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="text" 
+                                    name="text"
+                                    rows="4" 
+                                    placeholder="Type your text here... (e.g., 'I love this beautiful day!')"
+                                    required
+                                ></textarea>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    🔍 Analyze Sentiment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">📊 Analysis Results</h5>
+                        <small>{{ results|length }} result{{ 's' if results|length != 1 else '' }}</small>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if results %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th scope="col">#</th>
+                                        <th scope="col">Text</th>
+                                        <th scope="col">Sentiment</th>
+                                        <th scope="col">Score</th>
+                                        <th scope="col">Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for result in results %}
+                                    <tr>
+                                        <th scope="row">{{ loop.index }}</th>
+                                        <td>
+                                            <span class="text-truncate d-inline-block" style="max-width: 300px;" title="{{ result.text }}">
+                                                {{ result.text }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if result.sentiment == 'Positive' %}
+                                                <span class="badge sentiment-positive rounded-pill px-3 py-2">😊 Positive</span>
+                                            {% elif result.sentiment == 'Negative' %}
+                                                <span class="badge sentiment-negative rounded-pill px-3 py-2">☹️ Negative</span>
+                                            {% else %}
+                                                <span class="badge sentiment-neutral rounded-pill px-3 py-2">😐 Neutral</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="fw-semibold">{{ "%.3f"|format(result.score) }}</span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ result.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i class="display-1 opacity-25">📭</i>
+                            <p class="mb-0 mt-3">No analysis results yet. Start by analyzing some text above!</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

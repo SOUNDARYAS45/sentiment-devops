@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analysis Application</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="text-center">
+                    <h1 class="display-4 fw-bold text-primary mb-2">
+                        <i class="fas fa-brain me-3"></i>Sentiment Analysis
+                    </h1>
+                    <p class="lead text-muted">Analyze the emotional tone of your text using AI-powered sentiment detection</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="row mb-5">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Text Analysis</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form id="sentimentForm">
+                            <div class="mb-3">
+                                <label for="textInput" class="form-label fw-semibold">Enter text to analyze:</label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="textInput" 
+                                    rows="4" 
+                                    placeholder="Type your text here... (e.g., 'I love this beautiful day!')"
+                                    required
+                                ></textarea>
+                            </div>
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="button" class="btn btn-outline-secondary me-md-2" onclick="clearResults()">
+                                    <i class="fas fa-trash me-2"></i>Clear All Data
+                                </button>
+                                <button type="submit" class="btn btn-primary" id="analyzeBtn">
+                                    <span class="spinner-border spinner-border-sm me-2 d-none" id="loadingSpinner"></span>
+                                    <i class="fas fa-search me-2"></i>Analyze Sentiment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row mb-5">
+            <div class="col-lg-6 mx-auto">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Sentiment Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="sentimentChart" width="400" height="400"></canvas>
+                        <div id="noDataMessage" class="text-center text-muted py-4 d-none">
+                            <i class="fas fa-chart-pie fa-3x mb-3 opacity-25"></i>
+                            <p>No data available. Analyze some text to see the distribution!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-table me-2"></i>Analysis Results</h5>
+                        <small id="resultCount">0 results</small>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th scope="col">#</th>
+                                        <th scope="col">Text</th>
+                                        <th scope="col">Sentiment</th>
+                                        <th scope="col">Score</th>
+                                        <th scope="col">Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsTableBody">
+                                    <!-- Results will be dynamically inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="noResults" class="text-center text-muted py-5">
+                            <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i>
+                            <p class="mb-0">No analysis results yet. Start by analyzing some text above!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="successToast" class="toast text-bg-success" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">
+                    Analysis completed successfully!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+        <div id="errorToast" class="toast text-bg-danger" role="alert">
+            <div class="d-flex">
+                <div class="toast-body" id="errorMessage">
+                    An error occurred!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
